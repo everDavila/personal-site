@@ -56,7 +56,7 @@ export async function LabSection({ items }: Props) {
         </div>
 
         {/* Lista de experimentos */}
-        <div className="projects-list">
+        <div className="projects-list projects-list--plain">
           {items.map((item, idx) => {
             const title = localized(item.title, locale, 'es')
             const desc  = item.description ? localized(item.description, locale, 'es') : null

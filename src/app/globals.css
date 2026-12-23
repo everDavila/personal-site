@@ -270,10 +270,9 @@ body {
 }
 
 .text-label {
-  font-size: var(--text-label);
+  font-size: 0.75rem;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
+  letter-spacing: 0.01em;
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -449,8 +448,7 @@ body {
   gap: 1.25rem;
   font-family: var(--font-mono);
   font-size: var(--text-label);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
+  letter-spacing: 0.02em;
 }
 
 .lab-row-title {
@@ -618,12 +616,12 @@ body {
 .section-cols-cta {
   font-size: var(--text-label);
   color: var(--color-muted);
+  font-size: 0.8125rem;
   text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.25rem;
   margin-top: 0.25rem;
   transition: color var(--transition);
 }
@@ -700,12 +698,20 @@ body {
   font-size: clamp(1.75rem, 4vw, 3rem);
 }
 
+/* Lista sin destacado (Lab en el home): todas las filas iguales */
+.projects-list--plain .project-row:first-child {
+  padding-block: clamp(1.1rem, 2vw, 1.6rem);
+}
+.projects-list--plain .project-row:first-child .project-row-headline {
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+}
+
 /* Índice — MISIÓN 01 */
 .project-row-index {
   font-size: var(--text-label);
   font-family: var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
   color: var(--color-accent);
   margin: 0 0 0.6rem;
   opacity: 0.7;
@@ -771,16 +777,7 @@ body {
   transition: color 200ms ease;
 }
 
-.project-row:hover .project-row-cta {
-  color: var(--color-accent);
-}
-
-.project-row-cta-arrow {
-  transition: transform 200ms ease;
-}
-.project-row:hover .project-row-cta-arrow {
-  transform: translateX(3px);
-}
+/* Hover: solo opacidad (regla del sitio), sin color ni desplazamiento */
 
 @media (max-width: 600px) {
   .project-row-headline {
@@ -788,6 +785,9 @@ body {
   }
   .projects-list .project-row:first-child .project-row-headline {
     font-size: clamp(1.3rem, 6vw, 1.75rem);
+  }
+  .projects-list--plain .project-row:first-child .project-row-headline {
+    font-size: clamp(0.95rem, 4vw, 1.1rem);
   }
   .project-row-cta { display: none; }
 }
@@ -913,8 +913,7 @@ body::after {
   gap: 0.5rem;
   font-size: var(--text-label);
   color: var(--color-muted);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 /* ─────────────────────────────────────────
@@ -970,8 +969,7 @@ body::after {
   gap: 0.2rem;
   font-size: var(--text-label);
   color: var(--color-muted);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
