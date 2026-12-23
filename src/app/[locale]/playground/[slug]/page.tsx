@@ -13,7 +13,25 @@ import type { PortableTextBlock }      from '@portabletext/types'
 
 export const dynamic = 'force-dynamic'
 
-type Props = { params: Promise<{ slug: string; locale: string }> }
+type SearchParams = { [key: string]: string | string[] | undefined }
+type Props = { params: Promise<{ slug: string; locale: string }>; searchParams?: Promise<SearchParams> }
+
+// Parámetros para enlaces compartidos (redes): ?orden=antiguo|reciente y ?ver=bitacora
+const ORDER_ASC  = new Set(['asc', 'antiguo', 'antiguos', 'oldest', 'old', 'inicio'])
+const ORDER_DESC = new Set(['desc', 'reciente', 'recientes', 'newest', 'new', 'ultimo'])
+const LOG_VIEWS  = new Set(['bitacora', 'logbook', 'log', 'diario'])
+
+function first(v: string | string[] | undefined): string | undefined {
+  return (Array.isArray(v) ? v[0] : v)?.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+}
+
+function readShareParams(sp: SearchParams) {
+  const o = first(sp.orden ?? sp.order)
+  const order = o && ORDER_ASC.has(o) ? 'asc' as const : o && ORDER_DESC.has(o) ? 'desc' as const : null
+  const v = first(sp.ver ?? sp.view)
+  const goToLog = (!!v && LOG_VIEWS.has(v)) || [...LOG_VIEWS].some(k => k in sp)
+  return { order, goToLog }
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, locale } = await params
@@ -40,9 +58,10 @@ const STATUS_COLOR: Record<string, string> = {
   fallido:    'var(--color-muted)',
 }
 
-export default async function LabDetailPage({ params }: Props) {
+export default async function LabDetailPage({ params, searchParams }: Props) {
   const { slug, locale } = await params
   setRequestLocale(locale)
+  const share = readShareParams((await searchParams) ?? {})
 
   const [item, t, tp] = await Promise.all([
     getPlaygroundItemBySlug(slug, locale as Locale),
@@ -173,7 +192,8 @@ export default async function LabDetailPage({ params }: Props) {
           <LabTimeline
             entries={item.logEntries!}
             locale={loc}
-            defaultOrder={item.status === 'en_proceso' ? 'desc' : 'asc'}
+            defaultOrder={share.order ?? (item.status === 'en_proceso' ? 'desc' : 'asc')}
+            scrollOnMount={share.goToLog}
           />
         </section>
       )}

@@ -24,11 +24,13 @@ function sortKey(e: LogEntry): string {
   return `${e.date ?? '0000-00-00'}T${e.time ?? '00:00'}`
 }
 
-export function LabTimeline({ entries, locale, totalLabel, defaultOrder = 'asc' }: {
+export function LabTimeline({ entries, locale, totalLabel, defaultOrder = 'asc', scrollOnMount = false }: {
   entries: LogEntry[]
   locale: Locale
   totalLabel?: string
   defaultOrder?: 'asc' | 'desc'
+  /** Enlace compartido con ?ver=bitacora: baja directo a la bitácora al cargar */
+  scrollOnMount?: boolean
 }) {
   const t = useTranslations('lab')
   const [activeFilter, setActiveFilter] = useState<string>('all')
@@ -55,6 +57,14 @@ export function LabTimeline({ entries, locale, totalLabel, defaultOrder = 'asc' 
     .map(({ entry }) => entry)
 
   const filtered = activeFilter === 'all' ? sorted : sorted.filter(e => e.tag?.slug === activeFilter)
+
+  const headerRef  = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!scrollOnMount || window.location.hash) return
+    const target = headerRef.current?.closest('section') ?? headerRef.current
+    target?.scrollIntoView({ block: 'start' })
+  }, [scrollOnMount])
 
   const dialogRef  = useRef<HTMLDivElement>(null)
   const closeRef   = useRef<HTMLButtonElement>(null)
@@ -107,7 +117,7 @@ export function LabTimeline({ entries, locale, totalLabel, defaultOrder = 'asc' 
   return (
     <>
       {/* ── Header con contador, orden y filtro ── */}
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: '1rem', marginBottom: '1.75rem', flexWrap: 'wrap' }}>
+      <div ref={headerRef} style={{ display: 'flex', alignItems: 'baseline', gap: '1rem', marginBottom: '1.75rem', flexWrap: 'wrap' }}>
         {/* Zona izquierda: número, título, orden */}
         <span className="lab-section-num">03</span>
         <h2 className="lab-section-title">{t('section_log')}</h2>
